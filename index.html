@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election · zero start · A B C D</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f0f4fa 0%, #dae5f0 100%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .card {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 40px -10px rgba(0,20,40,0.35), inset 2px 2px 5px rgba(255,255,255,0.8);
+            padding: 2rem 2rem 2.5rem;
+            border: 1px solid rgba(255,255,255,0.5);
+            transition: 0.2s;
+        }
+        h1 {
+            font-weight: 600;
+            font-size: 2.2rem;
+            letter-spacing: -0.5px;
+            color: #1a2e4b;
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border-left: 7px solid #2b4f7b;
+            padding-left: 1.5rem;
+        }
+        h1 span {
+            background: #1e3b5c;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 500;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            letter-spacing: 0.3px;
+        }
+        .sub {
+            color: #2f405c;
+            margin-left: 2.2rem;
+            margin-bottom: 2rem;
+            font-style: italic;
+            font-weight: 400;
+            border-bottom: 1px dashed #9bb0c9;
+            padding-bottom: 0.6rem;
+        }
+        .vote-panel {
+            background: #ffffffde;
+            border-radius: 2rem;
+            padding: 1.8rem 1.8rem 2rem;
+            box-shadow: inset 0 1px 4px #ffffff, 0 8px 18px rgba(26, 46, 75, 0.15);
+            border: 1px solid rgb(255 255 255 / 0.8);
+        }
+        .flex-row {
+            display: flex;
+            flex-wrap: nowrap; /* keep all buttons on one line */
+            gap: 1rem;
+            justify-content: center;
+            margin: 1.8rem 0 1.2rem;
+        }
+        .candidate-btn {
+            flex: 1 1 120px;
+            background: white;
+            border: none;
+            border-radius: 3rem;
+            padding: 1rem 0.5rem;
+            font-size: 1.8rem;
+            font-weight: 650;
+            color: #1a2e4b;
+            box-shadow: 0 5px 0 #b0c5dd, 0 8px 16px rgba(0, 20, 40, 0.2);
+            cursor: pointer;
+            transition: 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            border: 2px solid rgba(255,255,255,0.8);
+            line-height: 1;
+        }
+        .candidate-btn small {
+            font-size: 1rem;
+            font-weight: 400;
+            background: #dce7f5;
+            padding: 0.15rem 0.7rem;
+            border-radius: 40px;
+            color: #1a3b5e;
+        }
+        .candidate-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #9bb2cf, 0 8px 18px rgba(0,20,40,0.15);
+        }
+        .candidate-btn:hover {
+            background: #f5faff;
+        }
+        .counters {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 2.4rem 0 1.6rem;
+        }
+        .counter-item {
+            background: #e7eef8;
+            border-radius: 3rem;
+            padding: 2rem 1rem;
+            min-width: 130px;
+            flex: 1;
+            box-shadow: inset 0 -2px 5px #cdddec, 0 6px 10px rgba(0,0,0,0.05);
+        }
+        .candidate-label {
+            font-size: 1.8rem;
+            font-weight: 650;
+            background: #243856;
+            color: white;
+            display: inline-block;
+            width: 3.2rem;
+            height: 3.2rem;
+            line-height: 3.2rem;
+            border-radius: 3rem;
+            margin-bottom: 0.7rem;
+            box-shadow: 0 4px 0 #0e1a2b;
+        }
+        .vote-count {
+            font-size: 2.7rem;
+            font-weight: 700;
+            color: #0b253f;
+            letter-spacing: -0.5px;
+            margin: 0.2rem 0 0.2rem;
+        }
+        .vote-percent {
+            font-size: 0.9rem;
+            background: #cfdff1;
+            padding: 0.25rem 0.6rem;
+            border-radius: 50px;
+            display: inline-block;
+            font-weight: 600;
+            color: #1d3557;
+        }
+        .winner-announce {
+            background: #132b44;
+            border-radius: 3rem;
+            padding: 1.1rem 2rem;
+            margin: 2rem 0 0.5rem;
+            color: white;
+            font-weight: 600;
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 12px 18px -8px #132b4430;
+            border: 1px solid #628ab0;
+        }
+        .winner-name {
+            background: #f7c35c;
+            color: #1e3b5c;
+            padding: 0.3rem 1.8rem;
+            border-radius: 3rem;
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.4;
+            min-width: 100px;
+            text-align: center;
+        }
+        .tie-message {
+            background: #4d6180;
+            padding: 0.4rem 1.4rem;
+            border-radius: 3rem;
+            font-size: 1.3rem;
+            font-weight: 500;
+        }
+        .reset-area {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1.2rem;
+        }
+        .reset-btn {
+            background: none;
+            border: 2px solid #3f5779;
+            color: #1a2e4b;
+            padding: 0.5rem 2rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.15s;
+            background: #eef4fc;
+        }
+        .reset-btn:hover {
+            background: #d5e3f6;
+            border-color: #1d3b5e;
+        }
+        .footer-note {
+            text-align: right;
+            font-size: 0.85rem;
+            color: #4b607b;
+            margin-top: 0.6rem;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>
+        🗳️ Election counter
+        <span>TVK, DMK, ADMK, Other</span>
+    </h1>
+
+    <div class="vote-panel" id="appRoot">
+        <!-- vote buttons -->
+        <div class="flex-row">
+            <button class="candidate-btn" id="voteA" data-candidate="TVK">TVK <small>+1</small></button>
+            <button class="candidate-btn" id="voteB" data-candidate="DMK">DMK <small>+1</small></button>
+            <button class="candidate-btn" id="voteC" data-candidate="ADMK">ADMK <small>+1</small></button>
+            <button class="candidate-btn" id="voteOther" data-candidate="Other">Others <small>+1</small></button>
+        </div>
+
+        <!-- counters – start at zero (explicitly set to 0 via js, but static fallback) -->
+        <div class="counters">
+            <div class="counter-item">
+                <div class="candidate-label">A</div>
+                <div class="vote-count" id="countA">0</div>
+                <div class="vote-percent" id="percentA">0.0%</div>
+            </div>
+            <div class="counter-item">
+                <div class="candidate-label">B</div>
+                <div class="vote-count" id="countB">0</div>
+                <div class="vote-percent" id="percentB">0.0%</div>
+            </div>
+            <div class="counter-item">
+                <div class="candidate-label">C</div>
+                <div class="vote-count" id="countC">0</div>
+                <div class="vote-percent" id="percentC">0.0%</div>
+            </div>
+            <div class="counter-item">
+                <div class="candidate-label">D</div>
+                <div class="vote-count" id="countOther">0</div>
+                <div class="vote-percent" id="percentOther">0.0%</div>
+            </div>
+        </div> <!-- end .counters -->
+
+        <!-- winner area (starts with —) -->
+        <div class="winner-announce" id="winnerBox">
+            <span>🏆 Winner</span>
+            <span class="winner-name" id="winnerDisplay">—</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- empty votes array – all candidates start at zero ----------
+        let votes = [];
+
+        // get DOM elements
+        const countA = document.getElementById('countA');
+        const countB = document.getElementById('countB');
+        const countC = document.getElementById('countC');
+        const countOther = document.getElementById('countOther');
+        const percentA = document.getElementById('percentA');
+        const percentB = document.getElementById('percentB');
+        const percentC = document.getElementById('percentC');
+        const percentOther = document.getElementById('percentOther');
+        const winnerDisplay = document.getElementById('winnerDisplay');
+        const winnerBox = document.getElementById('winnerBox');
+
+        const voteABtn = document.getElementById('voteA');
+        const voteBBtn = document.getElementById('voteB');
+        const voteCBtn = document.getElementById('voteC');
+        const voteOtherBtn = document.getElementById('voteOther');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // ----- count frequencies by LOOPING over votes array -----
+        function countVotes() {
+            let freq = { A: 0, B: 0, C: 0, Other: 0 };
+
+            // loop through the votes array (the heart of the logic)
+            for (let i = 0; i < votes.length; i++) {
+                const candidate = votes[i];
+                if (freq.hasOwnProperty(candidate)) {
+                    freq[candidate] += 1;
+                }
+            }
+            return freq;   // now includes Other
+        }
+
+        // ----- update everything: counts, percentages, winner -----
+        function refreshDisplay() {
+            const freq = countVotes();        // fresh from looping
+            const total = votes.length;
+
+            // set raw counts (these are numbers, starting from 0)
+            countA.textContent = freq.A;
+            countB.textContent = freq.B;
+            countC.textContent = freq.C;
+            countOther.textContent = freq.Other;
+
+            // percentages – handle total = 0 without dividing by zero
+            const formatPercent = (val) => total === 0 ? '0.0%' : ((val / total) * 100).toFixed(1) + '%';
+            percentA.textContent = formatPercent(freq.A);
+            percentB.textContent = formatPercent(freq.B);
+            percentC.textContent = formatPercent(freq.C);
+            percentOther.textContent = formatPercent(freq.Other);
+
+            // ---------- COMPARE to find winner (or tie) ----------
+            let winnerText = '—';
+            let isTie = false;
+
+            if (total > 0) {
+                const maxVotes = Math.max(freq.A, freq.B, freq.C);
+                const leaders = [];
+                if (freq.A === maxVotes) leaders.push('A');
+                if (freq.B === maxVotes) leaders.push('B');
+                if (freq.C === maxVotes) leaders.push('C');
+
+                if (leaders.length === 1) {
+                    winnerText = leaders[0];        // single winner
+                    isTie = false;
+                } else {
+                    winnerText = leaders.join(' / '); // tie, e.g., "A / B"
+                    isTie = true;
+                }
+            } else {
+                // total === 0 → keep dash, no tie styling changes needed
+                winnerText = '—';
+                isTie = false;
+            }
+
+            // update winner display
+            winnerDisplay.textContent = winnerText;
+
+            // subtle styling for tie (still keep zero friendly)
+            if (isTie) {
+                winnerBox.style.background = '#3d4f6e';       // muted blue-grey for tie
+                winnerDisplay.style.background = '#e0b04f';
+                winnerDisplay.style.color = '#1e2f47';
+            } else {
+                winnerBox.style.background = '#132b44';       // default dark
+                winnerDisplay.style.background = '#f7c35c';
+                winnerDisplay.style.color = '#1e3b5c';
+            }
+
+            // if total = 0, ensure the dash is shown and box style neutral (already fine)
+            if (total === 0) {
+                winnerBox.style.background = '#132b44'; 
+                winnerDisplay.style.background = '#f7c35c';
+                winnerDisplay.style.color = '#1e3b5c';
+                // winnerDisplay.textContent is already '—' from above
+            }
+        }
+
+        // ----- add vote: push candidate to array, then refresh -----
+        function addVote(candidate) {
+            votes.push(candidate);
+            refreshDisplay();   // loop & compare & update
+        }
+
+        // ----- reset: empty array (all zeros) -----
+        function resetVotes() {
+            votes = [];          // fresh empty array → all zero counts
+            refreshDisplay();
+        }
+
+        // attach event listeners
+        voteABtn.addEventListener('click', () => addVote('A'));
+        voteBBtn.addEventListener('click', () => addVote('B'));
+        voteCBtn.addEventListener('click', () => addVote('C'));
+        voteOtherBtn.addEventListener('click', () => addVote('Other'));
+        resetBtn.addEventListener('click', resetVotes);
+
+        // **** IMPORTANT: start with ZERO for all candidates ****
+        // No seed votes, no timeout demo. Straight zero.
+        // But we call reset to guarantee clean state (votes = [] and display update)
+        resetVotes();
+
+        // double‑check that counts are zero (they are)
+        // (optional tiny reassurance: if any static fallback text shows something else,
+        //  the refresh will override. But static numbers in HTML are "0", matches perfectly.)
+    })();
+</script>
+</body>
+</html>
